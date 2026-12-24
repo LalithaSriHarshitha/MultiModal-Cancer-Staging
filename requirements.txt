@@ -1,0 +1,8 @@
+numpy>=2.0
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+torch>=2.0
+reportlab>=4.0        # only for building the PDF
+matplotlib>=3.7       # figures for the report
+# the image-feature extractor (code/wsi_features_v2/extract_v2.py) additionally needs: pillow scikit-image

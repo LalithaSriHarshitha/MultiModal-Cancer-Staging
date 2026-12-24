@@ -1,0 +1,7 @@
+data/
+results/my_runs/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+node_modules/
