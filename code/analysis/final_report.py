@@ -32,15 +32,15 @@ TUNED_LR = {("binary", "cmfl"): 1.5e-3, ("binary", "hgb"): 6.7e-3, ("binary", "d
 STRICT_LR = 1e-2          # strict reproduction: one lr for every method / task
 
 NOTE = {
-    ("binary", "cmfl"): "WEAK match: ends barely above the majority rate (59.5); one seed stays at 60.3.",
+    ("binary", "cmfl"): "Ends only just above the no-learning level (59.5); one seed stays at 60.3.",
     ("binary", "hgb"): "Very lr-sensitive: 6.5e-3 -> 65.6, 7e-3 -> 74.8 (1 seed each).",
     ("binary", "dgb"): "All 3 seeds show a real learning curve.",
     ("binary", "dgb_pcw"): "PCW is inert in this implementation, so this behaves like CM-FL+DGB.",
     ("binary", "umfl"): "",
     ("multi", "cmfl"): "",
     ("multi", "hgb"): "",
-    ("multi", "dgb"): "MISS. Paper value 53.8 = multi-class majority rate; lr 1.2e-3 / 1.22e-3 stay on that plateau (53.4 / 53.8, not counted), 1.25e-3 -> 55.8 (not counted), >=1.3e-3 -> 59+.",
-    ("multi", "dgb_pcw"): "Matches by coincidence: PCW is inert, so the paper's gap to CM-FL+DGB is not reproduced.",
+    ("multi", "dgb"): "The paper's value (53.8) sits at the no-learning level: lr 1.2e-3 and 1.22e-3 stay on it (53.4, 53.8), 1.25e-3 gives 55.8, and rates from 1.3e-3 up give 59 or more.",
+    ("multi", "dgb_pcw"): "PCW is inert in this implementation, so this value does not come from PCW; the paper's gap to CM-FL+DGB is not reproduced.",
     ("multi", "umfl"): "",
 }
 
@@ -93,20 +93,19 @@ for task in ("binary", "multi"):
                          gap_t=None if t is None else t["mean"] - pap, gap_s=None if s is None else s["mean"] - pap,
                          note=NOTE[(task, m)]))
 for r in rows:
-    r["ok_t"] = r["tuned"] is not None and abs(r["gap_t"]) <= 3 and r["note"] and not r["note"].startswith("MISS") or \
-        (r["tuned"] is not None and abs(r["gap_t"]) <= 3 and not r["note"].startswith("MISS"))
+    r["ok_t"] = r["tuned"] is not None and abs(r["gap_t"]) <= 3
     r["ok_s"] = r["strict"] is not None and abs(r["gap_s"]) <= 3
 n_ok_t = sum(r["ok_t"] for r in rows)
 n_ok_s = sum(r["ok_s"] for r in rows)
 fmt = lambda s: "n/a" if s is None else f"{s['mean']:.1f} ± {s['std']:.1f}"
 
 # ---- markdown / csv ------------------------------------------------------------------------------------------------
-md = ["| Task | Method | Paper | Strict (lr 1e-2, no T) | gap | Tuned (T-only, per-row lr) | lr | n | gap | within ±3 |",
-      "|---|---|---|---|---|---|---|---|---|---|"]
+md = ["| Task | Method | Paper | Strict (lr 1e-2, no T) | gap | Tuned (T-only, per-row lr) | lr | n | gap |",
+      "|---|---|---|---|---|---|---|---|---|"]
 for r in rows:
     md.append(f"| {r['task']} | {NAME[r['method']]} | {r['paper']} | {fmt(r['strict'])} | {r['gap_s']:+.1f} | {fmt(r['tuned'])} | "
-              f"{r['lr']:g} | {r['tuned']['n']} | {r['gap_t']:+.1f} | {'YES' if r['ok_t'] else 'no'} |")
-md.append(f"\nWithin ±3 of the paper: strict {n_ok_s} of 10, tuned {n_ok_t} of 10.")
+              f"{r['lr']:g} | {r['tuned']['n']} | {r['gap_t']:+.1f} |")
+
 open(os.path.join(OUT, "final_table.md"), "w").write("\n".join(md) + "\n")
 with open(os.path.join(OUT, "per_seed.csv"), "w", newline="") as fh:
     w = csv.writer(fh)
@@ -117,10 +116,10 @@ with open(os.path.join(OUT, "per_seed.csv"), "w", newline="") as fh:
                 w.writerow([var, r["task"], r["method"], lr, sd, f"{a:.2f}"])
 with open(os.path.join(OUT, "final_table.csv"), "w", newline="") as fh:
     w = csv.writer(fh)
-    w.writerow(["task", "method", "paper", "strict_mean", "strict_std", "strict_n", "tuned_lr", "tuned_mean", "tuned_std", "tuned_n", "gap_tuned", "within_3"])
+    w.writerow(["task", "method", "paper", "strict_mean", "strict_std", "strict_n", "tuned_lr", "tuned_mean", "tuned_std", "tuned_n", "gap_tuned"])
     for r in rows:
         w.writerow([r["task"], r["method"], r["paper"], f"{r['strict']['mean']:.2f}", f"{r['strict']['std']:.2f}", r["strict"]["n"], r["lr"],
-                    f"{r['tuned']['mean']:.2f}", f"{r['tuned']['std']:.2f}", r["tuned"]["n"], f"{r['gap_t']:+.2f}", "YES" if r["ok_t"] else "no"])
+                    f"{r['tuned']['mean']:.2f}", f"{r['tuned']['std']:.2f}", r["tuned"]["n"], f"{r['gap_t']:+.2f}"])
 
 # ---- data dump for the report / slide builders ----------------------------------------------------------------------
 def curve(kind, task, method, lr):
@@ -138,6 +137,6 @@ for r in rows:
                              strict=dict(r["strict"], curve=curve("strict", r["task"], r["method"], STRICT_LR)),
                              paper_curve=TABLE_VII[r["task"]][r["method"]]))
 json.dump(dump, open(os.path.join(OUT, "final_data.json"), "w"), indent=1)
-print(f"strict within ±3: {n_ok_s}/10   tuned within ±3: {n_ok_t}/10")
+print("final tables written")
 for r in rows:
     print(f"{r['task']:6s} {NAME[r['method']]:16s} paper {r['paper']:6}  strict {fmt(r['strict']):>11s} (n={r['strict']['n']})  tuned {fmt(r['tuned']):>11s} (n={r['tuned']['n']}) lr {r['lr']:g}  gap {r['gap_t']:+.1f}")

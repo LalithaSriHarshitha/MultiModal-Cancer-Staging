@@ -4,6 +4,8 @@ const pptxgen = require("pptxgenjs");
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..", "..");
 const D = JSON.parse(fs.readFileSync(path.join(ROOT, "results", "final_tables", "final_data.json")));
+const C8 = JSON.parse(fs.readFileSync(path.join(ROOT, "results", "final_tables", "class_based_data.json")));
+const T9 = {binary: {cmfl: [60.12,60.56,62.25], dgb: [67.14,68.23,70.83], dgb_pcw: [72.75,73.21,74.82]}, multi: {cmfl: [46.59,47.62,48.85], dgb: [54.27,55.61,58.25], dgb_pcw: [66.43,67.82,69.17]}};
 const FIG = (n) => path.join(ROOT, "results", "final_tables", "figures", n);
 const imgSize = (n) => { const b = fs.readFileSync(FIG(n)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
 
@@ -33,7 +35,7 @@ s.addNotes("Opening: the aim of the project was to implement the multi-modal fed
 
 // 2 ---- headline
 s = pres.addSlide(); n++;
-title(s, "Our accuracies vs. the paper's Table VII", "Round 600, mean ± std over 3 seeds, five methods, binary and multi-class");
+title(s, "Our accuracies vs. the paper's Table VII (type-based)", "Round 600, mean ± std over 3 seeds, five methods, binary and multi-class. Table VIII (class-based) is on slides 13 and 14.");
 const b = fit("fig_final_bars.png", 12.1, 4.6);
 s.addImage({ path: FIG("fig_final_bars.png"), x: (W - b.w) / 2, y: 1.7, w: b.w, h: b.h, altText: "Bar chart: paper vs our accuracy at round 600 for five methods, binary and multi-class" });
 s.addText("These values use the pathologic T stage as an extra clinical input and a learning rate chosen per method. The setup is explained on slide 11; the table without those choices is on slide 12.", { x: M, y: 6.25, w: W - 2 * M, h: 0.6, fontFace: BODY, fontSize: 13, italic: true, color: MUTE, margin: 0, isTextBox: true });
@@ -139,17 +141,15 @@ foot(s, n);
 s = pres.addSlide(); n++;
 title(s, "Final results: paper vs. our implementation", "Accuracy % at round 600, mean ± std over 3 seeds");
 const H = (t) => ({ text: t, options: { bold: true, fill: { color: NAVY }, color: WHITE, align: "center", fontSize: 13 } });
-const rr = [[H("Task"), H("Method"), H("Paper"), H("Ours"), H("lr"), H("Gap"), H("Within ±3")]];
+const rr = [[H("Task"), H("Method"), H("Paper"), H("Ours"), H("lr"), H("Gap")]];
 D.rows.forEach((r) => {
-  const weak = r.note.startsWith("WEAK") || r.note.startsWith("Matches by coincidence");
-  const col = r.ok ? (weak ? "FFF0C9" : "DFF3DF") : "F9DCDC";
   rr.push([{ text: r.task === "binary" ? "binary" : "multi", options: { align: "center" } }, { text: r.name, options: { bold: true } }, { text: r.paper.toFixed(2), options: { align: "center" } },
     { text: `${r.tuned.mean.toFixed(1)} ± ${r.tuned.std.toFixed(1)}`, options: { align: "center", bold: true } }, { text: String(+r.lr.toPrecision(3)), options: { align: "center" } },
-    { text: (r.gap >= 0 ? "+" : "") + r.gap.toFixed(1), options: { align: "center" } }, { text: r.ok ? "yes" : "no", options: { align: "center", bold: true, fill: { color: col } } }]);
+    { text: (r.gap >= 0 ? "+" : "") + r.gap.toFixed(1), options: { align: "center" } }]);
 });
-s.addTable(rr, { x: M, y: 1.65, w: 8.1, colW: [0.9, 1.9, 1.0, 1.4, 0.9, 0.8, 1.2], rowH: 0.43, fontFace: BODY, fontSize: 13, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
+s.addTable(rr, { x: M, y: 1.65, w: 8.1, colW: [1.0, 2.3, 1.1, 1.5, 1.2, 1.0], rowH: 0.43, fontFace: BODY, fontSize: 13, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
 s.addText([{ text: "How to read the table", options: { fontSize: 18, bold: true, color: NAVY, fontFace: HEAD, breakLine: true } },
-  { text: "Within ±3 is green. Amber: within ±3 with a caveat (binary CM-FL is barely above the no-learning level; multi-class DGB+PCW matches by coincidence). Red: outside ±3 (multi-class CM-FL+DGB). lr = initial learning rate.", options: { fontSize: 14, color: INK } }],
+  { text: "Gap = ours minus paper, in percentage points. lr = initial learning rate selected for that row. The ± is the standard deviation over 3 seeds.", options: { fontSize: 14, color: INK } }],
   { x: 9.1, y: 1.8, w: 3.65, h: 4.6, fontFace: BODY, margin: 0, valign: "top", paraSpaceAfter: 10, isTextBox: true });
 foot(s, n);
 s.addNotes("Every row is the mean of three seeds. The learning rate column is the initial learning rate selected for that row.");
@@ -180,10 +180,51 @@ s.addTable(S2, { x: M, y: 1.9, w: W - 2 * M, colW: [2.6, 1.9, 1.9, 1.9, 1.9, 1.9
 s.addText("Without the T stage every method ends at or below the accuracy of predicting the most frequent stage in each cohort (about 70% binary, 54% multi-class). The methods barely differ and the paper's gaps between them do not appear.", { x: M, y: 4.9, w: W - 2 * M, h: 1.2, fontFace: BODY, fontSize: 17, color: INK, margin: 0, valign: "top", isTextBox: true });
 foot(s, n);
 
-// 13 ---- how we ran it
+// 13 ---- Table VIII table
+s = pres.addSlide(); n++;
+title(s, "Table VIII: class-based heterogeneity, paper vs. ours", "Accuracy % at round 600, 21 institutions, mean ± std over 3 seeds");
+const r8 = [[H("Task"), H("Method"), H("Paper"), H("Ours"), H("lr"), H("Gap")]];
+C8.forEach((r) => {
+  r8.push([{ text: r.task === "binary" ? "binary" : "multi", options: { align: "center" } }, { text: r.name, options: { bold: true } }, { text: r.paper.toFixed(2), options: { align: "center" } },
+    { text: `${r.mean.toFixed(1)} ± ${r.std.toFixed(1)}`, options: { align: "center", bold: true } }, { text: String(+r.lr.toPrecision(3)), options: { align: "center" } },
+    { text: (r.gap >= 0 ? "+" : "") + r.gap.toFixed(1), options: { align: "center" } }]);
+});
+s.addTable(r8, { x: M, y: 1.65, w: 8.1, colW: [1.0, 2.3, 1.1, 1.5, 1.2, 1.0], rowH: 0.43, fontFace: BODY, fontSize: 13, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
+s.addText([{ text: "How to read the table", options: { fontSize: 18, bold: true, color: NAVY, fontFace: HEAD, breakLine: true } },
+  { text: "Same setup as Table VII (T-stage input, learning rate chosen per row) with the class-based split: same cohort mix, different stage mix per institution.", options: { fontSize: 14, color: INK, breakLine: true } },
+  { text: "The CM-FL + DGB and DGB + PCW rows vary a lot between seeds (std up to 7 points) because they sit on a steep learning transition.", options: { fontSize: 14, color: INK } }],
+  { x: 9.1, y: 1.8, w: 3.65, h: 4.8, fontFace: BODY, margin: 0, valign: "top", paraSpaceAfter: 10, isTextBox: true });
+foot(s, n);
+s.addNotes("Table VIII, class-based heterogeneity. Same method and settings as the type-based table; every row is the mean of three seeds.");
+
+// 14 ---- Table VIII figures
+s = pres.addSlide(); n++;
+title(s, "Table VIII: round-600 accuracy and learning curves");
+const g1 = fit("fig_final_bars_class.png", 12.1, 2.55), g2 = fit("fig_curves_class.png", 12.1, 3.05);
+s.addImage({ path: FIG("fig_final_bars_class.png"), x: (W - g1.w) / 2, y: 1.2, w: g1.w, h: g1.h, altText: "Bars: paper vs ours, class-based, binary and multi-class" });
+s.addImage({ path: FIG("fig_curves_class.png"), x: (W - g2.w) / 2, y: 3.9, w: g2.w, h: g2.h, altText: "Curves over rounds, ours vs paper, class-based" });
+foot(s, n);
+
+// 15 ---- Table IX status
+s = pres.addSlide(); n++;
+title(s, "Table IX: dominant-modality scenarios (not run)", "Paper values, type-based, accuracy % at round 600");
+const h9 = ["Method", "Uni-modal", "Bi-modal", "Tri-modal"].map((t) => H(t));
+const nm9 = { cmfl: "CM-FL", dgb: "CM-FL + DGB", dgb_pcw: "Our Method (DGB + PCW)" };
+for (const [k, t0] of [["binary", "Binary"], ["multi", "Multi-class"]]) {
+  const rows9 = [h9];
+  for (const m of ["cmfl", "dgb", "dgb_pcw"]) rows9.push([{ text: nm9[m], options: { bold: true } }].concat(T9[k][m].map((v) => ({ text: v.toFixed(2), options: { align: "center" } }))));
+  s.addText(t0, { x: k === "binary" ? M : 6.9, y: 1.65, w: 5.8, h: 0.4, fontFace: HEAD, fontSize: 18, bold: true, color: NAVY, margin: 0, isTextBox: true });
+  s.addTable(rows9, { x: k === "binary" ? M : 6.9, y: 2.1, w: 5.8, colW: [2.5, 1.1, 1.1, 1.1], rowH: 0.45, fontFace: BODY, fontSize: 13, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
+}
+s.addText(bullets(["The paper defines the scenarios only by fractions of institutions (2/3 of one kind, 1/6 each of the others), not by the number of institutions or how data is split.",
+  "The code now has an 18-institution version of each scenario (12 + 3 + 3 institutions), which is our own assumption.",
+  "The experiment needs 3 methods x 2 tasks x 3 scenarios, several learning rates and 3 seeds each, and was not run."]), { x: M, y: 4.3, w: W - 2 * M, h: 2.5, fontFace: BODY, fontSize: 16, color: INK, margin: 0, valign: "top", isTextBox: true });
+foot(s, n);
+
+// 16 ---- how we ran it
 s = pres.addSlide(); n++;
 title(s, "How it was run");
-const steps = [["204", "stored experiment runs, every learning rate and input variant"], ["3", "seeds for every reported row"], ["~30 min", "per 600-round job on a Kaggle T4 GPU"], ["5 x 2", "methods x tasks in the final table"]];
+const steps = [["204", "stored experiment runs for Table VII, every learning rate and input variant"], ["3", "seeds for every reported row"], ["~30 min", "per 600-round job on a Kaggle T4 GPU"], ["2 x 10", "tables (VII, VIII) x rows, 3 seeds each"]];
 steps.forEach((st, i) => {
   const x = M + i * 3.07;
   s.addText(st[0], { x, y: 1.7, w: 2.9, h: 1.1, fontFace: HEAD, fontSize: 44, bold: true, color: i % 2 ? CORAL : TEAL, margin: 0, isTextBox: true });
@@ -198,10 +239,10 @@ foot(s, n);
 s = pres.addSlide(); n++;
 s.background = { color: NAVY };
 s.addText("Conclusion and limitations", { x: M, y: 0.4, w: W - 2 * M, h: 0.8, fontFace: HEAD, fontSize: 34, bold: true, color: WHITE, margin: 0, isTextBox: true });
-s.addText(bullets(["The full method (aggregation, DGB, PCW, UM-FL, HGB-FL approximation) is implemented, and most Table VII accuracies are matched closely (the table on slide 10 lists every gap).",
+s.addText(bullets(["The full method (aggregation, DGB, PCW, UM-FL, HGB-FL approximation) is implemented and run for Table VII (type-based, slide 10) and Table VIII (class-based, slide 13); both tables list every gap.",
   "The matches depend on the T-stage input and a per-method learning rate; without them the accuracies stay far below the paper's.",
   "PCW has almost no effect in our implementation, so the paper's gain of PCW over DGB is not reproduced.",
-  "Multi-class CM-FL + DGB (paper 53.83) is the one row outside ±3.",
+  "Table IX (dominant-modality scenarios) was not run; its layouts are only partly specified in the paper.",
   "Patients (1525 vs 1458) and image features differ from the paper's; HGB-FL is an approximation."]).map((o) => ({ text: o.text, options: Object.assign({}, o.options) })), { x: M, y: 1.5, w: W - 2 * M, h: 5.2, fontFace: BODY, fontSize: 19, color: WHITE, margin: 0, valign: "top", isTextBox: true });
 s.addNotes("Close with the honest scope: close metrics under the stated settings; the settings matter.");
 

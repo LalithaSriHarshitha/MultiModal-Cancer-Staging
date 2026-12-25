@@ -29,6 +29,15 @@ CLIENTS_9 = [ALL, ALL, ALL,
 CLIENTS_21 = [c for c in [ALL, ("mrna", "image"), ("mrna", "clinical"), ("image", "clinical"),
                           ("mrna",), ("image",), ("clinical",)] for _ in range(3)]
 
+# Table IX scenarios: 18 institutions in 6 groups of 3 (one institution per data category i%3 in every group).
+# dominant modality count: 2/3 of the institutions have that many modalities, 1/6 each of the other two (our assumption: 18 institutions).
+_UNI = [("mrna",), ("image",), ("clinical",)]
+_BI = [("mrna", "image"), ("mrna", "clinical"), ("image", "clinical")]
+_TRI = [ALL] * 3
+CLIENTS_18 = {"uni": [c for c in _UNI for _ in range(3)] + _UNI + _BI + _TRI,
+              "bi": _UNI + [c for c in _BI for _ in range(3)] + _BI + _TRI,
+              "tri": _UNI + _BI + [ALL] * 12}
+
 # Table IV (type-based): cohort fractions [BRCA, LUSC, LIHC] per institution category 1/2/3
 TYPE_FRAC = {"binary": [[.56, .22, .20], [.54, .10, .35], [.58, .35, .06]],
              "multi": [[.58, .21, .21], [.48, .28, .24], [.62, .12, .26]]}
@@ -146,7 +155,7 @@ class FedSim:
         torch.manual_seed(cfg["seed"]); np.random.seed(cfg["seed"])
         task, het = cfg["task"], cfg["het"]
         self.ncls = 2 if task == "binary" else 3
-        clients = {"9": CLIENTS_9, "21": CLIENTS_21}[str(cfg.get("n_clients", 9))]
+        clients = {"9": CLIENTS_9, "21": CLIENTS_21, "18uni": CLIENTS_18["uni"], "18bi": CLIENTS_18["bi"], "18tri": CLIENTS_18["tri"]}[str(cfg.get("n_clients", 9))]
         if cfg["method"] in ("umfl", "central"):
             clients = [ALL] * len(clients)
         self.mods_n = [tuple(sorted(c, key=MODS.index)) for c in clients]

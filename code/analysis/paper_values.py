@@ -30,3 +30,7 @@ TABLE_VIII = {  # class-based heterogeneity
 FINAL_VII = {t: {k: v[-1] for k, v in d.items()} for t, d in TABLE_VII.items()}   # round-600 values used for the comparison
 
 TABLE_II = {"BRCA": (155, 488, 208), "LUSC": (152, 108, 44), "LIHC": (152, 77, 74)}   # stage I / II / III patients
+
+# Table IX: global model accuracy (%) per dominant-modality scenario, type-based heterogeneity (columns: uni-modal, bi-modal, tri-modal dominant)
+TABLE_IX = {"binary": {"cmfl": [60.12, 60.56, 62.25], "dgb": [67.14, 68.23, 70.83], "dgb_pcw": [72.75, 73.21, 74.82]},
+            "multi": {"cmfl": [46.59, 47.62, 48.85], "dgb": [54.27, 55.61, 58.25], "dgb_pcw": [66.43, 67.82, 69.17]}}

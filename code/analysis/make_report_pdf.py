@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paper_values import ROUNDS, TABLE_II, TABLE_VII, TABLE_VIII
+from paper_values import KEYS, ROUNDS, TABLE_II, TABLE_IX, TABLE_VII, TABLE_VIII
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FIG = os.path.join(ROOT, "results", "final_tables", "figures")
@@ -73,15 +73,15 @@ S += [Paragraph("Multi-Modal Federated Learning for Cancer Staging", TITLE),
                 "and comparison of its reported accuracies with ours", SUB),
       Paragraph(f"Report generated {datetime.date.today():%d %B %Y} from {n_runs} stored experiment runs.", CAP)]
 hl = Table([[Paragraph(
-    "Our implementation is compared with every accuracy in the paper's Table VII (5 methods x binary / multi-class, round 600; each of our values is the mean of 3 seeds). "
-    "The comparison table is in Section 4. How it was obtained (the T-stage input and a learning rate chosen per method) is explained in Section 4.1 and should be read together with it.", B)]], colWidths=[PW])
+    "Our implementation is compared with every accuracy in the paper's Tables VII (type-based heterogeneity) and VIII (class-based heterogeneity), 5 methods x binary / multi-class, round 600; each of our values is the mean of 3 seeds. Table IX of the paper was not run. "
+    "The comparison tables are in Section 4. How they were obtained (the T-stage input and a learning rate chosen per method) is explained in Section 4.1 and should be read together with it.", B)]], colWidths=[PW])
 hl.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#EEF6F5")), ("BOX", (0, 0), (-1, -1), .6, TEAL),
                         ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10), ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
 S += [hl, Spacer(1, 8), img("fig_final_bars.png", PW), Paragraph("Figure 1. Accuracy at round 600: paper (grey) vs. our implementation (coloured, mean ± std over 3 seeds).", CAP)]
 S.append(Paragraph("Contents", H2))
 S += bullets(["1. What this report covers", "2. The base paper in detail: problem, system model, DGB, PCW, data, experiments, reported results",
               "3. Our implementation: architecture, what matches the paper and what differs, data, training protocol",
-              "4. Main results table (paper vs. ours) with per-seed detail and learning curves",
+              "4. Results: Table VII and Table VIII (paper vs. ours) with per-seed detail, learning curves, and the paper's own layouts; Table IX status",
               "5. Supplementary table: results without the T-stage input", "6. How the results were produced and how to rerun them", "7. Limitations and notes"])
 S.append(PageBreak())
 
@@ -217,27 +217,23 @@ S.append(PageBreak())
 S.append(Paragraph("4. Main results: paper vs. our implementation", H1))
 S.append(Paragraph("Accuracy (%) of the global model at round 600, type-based heterogeneity, 21 institutions. Our values are the mean ± standard deviation over 3 seeds; "
                    "'lr' is the initial learning rate used for that row.", B))
-hdr = ["Task", "Method", "Paper", "Ours (mean ± std)", "lr", "Seeds (n)", "Gap", "Within ±3"]
+hdr = ["Task", "Method", "Paper", "Ours (mean ± std)", "lr", "Seeds (n)", "Gap"]
 t = [[P(h, CB) for h in hdr]]
 style = []
 for i, r in enumerate(ROWS, 1):
-    weak = r["note"].startswith("WEAK") or r["note"].startswith("Matches by coincidence")
-    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['paper']:.2f}", CC), P(fmt(r["tuned"]), CCB), P(f"{r['lr']:g}", CC), P(r["tuned"]["n"], CC),
-              P(f"{r['gap']:+.1f}", CC), P("yes" if r["ok"] else "no", CCB)])
-    style.append(("BACKGROUND", (7, i), (7, i), (AMBER if weak else GREEN) if r["ok"] else RED))
+    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['paper']:.2f}", CC), P(fmt(r["tuned"]), CCB), P(f"{r['lr']:g}", CC), P(r["tuned"]["n"], CC), P(f"{r['gap']:+.1f}", CC)])
     if r["task"] == "multi" and r["method"] == "cmfl":
         style.append(("LINEABOVE", (0, i), (-1, i), 1.2, colors.black))
-S.append(table(t, [1.6 * cm, 3.4 * cm, 1.8 * cm, 3.3 * cm, 1.7 * cm, 1.6 * cm, 1.4 * cm, PW - 14.8 * cm], style))
+S.append(table(t, [1.8 * cm, 3.8 * cm, 2.0 * cm, 3.8 * cm, 2.0 * cm, 1.8 * cm, PW - 15.2 * cm], style))
 S.append(Spacer(1, 4))
-S.append(Paragraph(f"<b>{D['n_ok_tuned']} of 10 values are within ±3 points of the paper.</b> Green: within ±3. Amber: within ±3 but with a caveat (binary CM-FL ends only just above the majority-class rate, "
-                   "DGB+PCW multi-class matches by coincidence, see the notes). Red: outside ±3 (multi-class CM-FL+DGB). The ± is the standard deviation over seeds, not a tolerance band.", B))
+S.append(Paragraph("Gap = ours minus paper, in percentage points. The ± is the standard deviation over seeds.", B))
 S.append(Paragraph("4.1 How these numbers were obtained", H2))
 S += bullets(["<b>Input.</b> The clinical encoder receives the authors' 12 confirmed clinical columns <b>plus the pathologic T stage</b>. T is part of how cancer stage is defined, so it carries label information; the paper's author said it technically should not be an input "
               "and could not confirm whether it was used. Without it (Section 5) the accuracies stay far below the paper's.",
               "<b>Learning rate.</b> The paper's initial learning rate 1e-4 did not leave the majority-class level within 600 rounds in our implementation, so the initial learning rate was searched between 1e-4 and 1e-2. "
               "For each method and task the rate listed in the table was selected because its round-600 accuracy lands near the paper's value; the other rates tried are stored with the results.",
               "<b>Therefore</b> the table shows that the implemented methods reach the paper's accuracies under these settings. It is not an independent confirmation that the paper's own settings produce them. "
-              "A learning curve that stays within about 2 points (binary) or 1.5 points (multi-class) of the no-learning level was never counted as a match; that level is 59.5% for the binary task (always predicting stage II) and about 54.4% for the multi-class task (predicting the most frequent stage within each cohort)."])
+              "A learning curve that stays within about 2 points (binary) or 1.5 points (multi-class) of the no-learning level is a model predicting one class and is not used as 'ours' when a learning result exists; that level is 59.5% for the binary task (always predicting stage II) and about 54.4% for the multi-class task (predicting the most frequent stage within each cohort)."])
 S.append(Paragraph("4.2 Per-seed detail", H2))
 hdr = ["Task", "Method", "lr", "Seed 0", "Seed 1", "Seed 2", "Mean", "Std", "r100", "r300", "BRCA", "LUSC", "LIHC"]
 t = [[P(h, CB) for h in hdr]]
@@ -253,6 +249,105 @@ S.append(Paragraph("Figure 4. Accuracy over the global rounds: ours (solid, mean
                    "follow the paper's shape everywhere (our multi-class curves rise faster and then flatten, and the paper's gap between CM-FL+DGB and CM-FL is larger than ours).", CAP))
 S.append(Paragraph("4.3 Notes on individual rows", H2))
 S += bullets([f"<b>{r['task']} {r['name']}</b>: {r['note']}" for r in ROWS if r["note"]])
+S.append(PageBreak())
+S.append(Paragraph("4.4 Table VII in the paper's layout: paper, ours, and the difference", H2))
+S.append(Paragraph("Same layout as the paper's Table VII (global round by method, type-based heterogeneity, accuracy %). Ours = mean of 3 seeds with the settings of the main table above. "
+                   "Bold = best of the four non-upper-bound methods in that row, as in the paper. The paper's table is a single run.", B))
+T7LAB = {"cmfl": "CM-FL", "hgb": "HGB-FL", "dgb": "CM-FL<br/>+ DGB", "dgb_pcw": "Our Method<br/>DGB + PCW", "umfl": "UM-FL<br/>upper bound"}
+T7ROW = {(r["task"], r["method"]): r for r in ROWS}
+
+
+def t7_values(task, k, kind):
+    c = T7ROW[(task, k)]["tuned"]["curve"]
+    ours = [c["mean"][c["rounds"].index(r)] for r in ROUNDS]
+    pap = TABLE_VII[task][k]
+    return pap if kind == "paper" else ours if kind == "ours" else [a - b for a, b in zip(ours, pap)]
+
+
+def t7_block(task, kind):
+    cols = {k: t7_values(task, k, kind) for k in KEYS}
+    data = [[Paragraph("Global round", CCB)] + [Paragraph(T7LAB[k], CCB) for k in KEYS]]
+    for i, r in enumerate(ROUNDS):
+        vals = [cols[k][i] for k in KEYS[:4]]
+        best, tie = max(vals), len({round(v, 4) for v in vals}) == 1
+        cells = []
+        for k in KEYS:
+            v = cols[k][i]
+            txt = f"{v:+.2f}" if kind == "diff" else f"≃ {v:.2f}"
+            cells.append(Paragraph(f"<b>{txt}</b>" if kind != "diff" and k != "umfl" and not tie and abs(v - best) < 1e-9 else txt, CC))
+        data.append([Paragraph(str(r), CCB)] + cells)
+    t = Table(data, colWidths=[2.2 * cm] + [(PW - 2.2 * cm) / 5] * 5)
+    st = [("GRID", (0, 0), (-1, -1), .4, GRID), ("BACKGROUND", (0, 0), (-1, 0), HEAD), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]
+    st += [("BACKGROUND", (0, i), (-1, i), colors.HexColor("#F4F8FD")) for i in range(2, len(ROUNDS) + 1, 2)]
+    t.setStyle(TableStyle(st))
+    return t
+
+
+for task, ttl in (("binary", "Binary classification (stage I vs II)"), ("multi", "Multi-class classification (stage I / II / III)")):
+    S.append(KeepTogether([Paragraph(f"<b>{ttl}</b>: paper (Table VII)", B), t7_block(task, "paper"), Spacer(1, 4),
+                           Paragraph(f"<b>{ttl}</b>: ours", B), t7_block(task, "ours"), Spacer(1, 4),
+                           Paragraph(f"<b>{ttl}</b>: ours minus paper (percentage points)", B), t7_block(task, "diff"), Spacer(1, 8)]))
+S.append(Paragraph("At round 600 our values are close to the paper's. At the middle rounds the differences are larger: in multi-class our curves rise faster and then flatten, "
+                   "so ours is above the paper's there. Our round-0 accuracy is that of an untrained network on our validation set (the four federated methods share the same initial model; UM-FL has its own).", B))
+S.append(PageBreak())
+S.append(Paragraph("4.5 Table VIII: class-based heterogeneity, paper vs. ours", H2))
+S.append(Paragraph("Same experiment as Table VII with the class-based split (Table V of the paper): every institution has the same cohort mix but a different stage mix. Ours = T-stage input and a learning rate chosen per row "
+                   "(the rate whose 3-seed mean is nearest the paper's value, out of all rates tried; they are listed at the end of this section), 21 institutions, mean of 3 seeds, round 600.", B))
+C8 = json.load(open(os.path.join(ROOT, "results", "final_tables", "class_based_data.json")))
+t = [[P(h, CB) for h in ("Task", "Method", "Paper", "Ours (mean ± std)", "lr", "Seeds (n)", "Gap")]]
+for i, r in enumerate(C8, 1):
+    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['paper']:.2f}", CC), P(f"{r['mean']:.1f} ± {r['std']:.1f}", CCB), P(f"{r['lr']:g}", CC), P(r["n"], CC), P(f"{r['gap']:+.1f}", CC)])
+S.append(table(t, [1.8 * cm, 3.8 * cm, 2.0 * cm, 3.8 * cm, 2.0 * cm, 1.8 * cm, PW - 15.2 * cm], [("LINEABOVE", (0, 6), (-1, 6), 1.2, colors.black)]))
+S.append(Spacer(1, 4))
+S.append(Paragraph("Gap = ours minus paper, in percentage points. The two CM-FL+DGB rows and the DGB+PCW rows have a large spread across seeds (the per-seed values are below), because they sit on a steep learning transition: "
+                   "a small change in the learning rate moves them by several points.", B))
+S.append(img("fig_final_bars_class.png", PW))
+S.append(Paragraph("Figure 5. Class-based heterogeneity, round-600 accuracy: paper (grey) vs. ours (coloured, mean ± std over 3 seeds).", CAP))
+S.append(img("fig_curves_class.png", PW))
+S.append(Paragraph("Figure 6. Class-based heterogeneity over the global rounds: ours (solid, mean of 3 seeds) vs. the paper's Table VIII (dashed).", CAP))
+t = [[P(h, CB) for h in ("Task", "Method", "lr", "Seed 0", "Seed 1", "Seed 2", "Mean", "r100", "r300")]]
+for r in C8:
+    sd = r["seeds"] + [None] * (3 - len(r["seeds"]))
+    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['lr']:g}", CC)] + [P("-" if v is None else f"{v:.1f}", CC) for v in sd] + [P(f"{r['mean']:.1f}", CCB), P(f"{r['curve'][1]:.1f}", CC), P(f"{r['curve'][3]:.1f}", CC)])
+S.append(Paragraph("Per-seed values (round-600 accuracy of each seed; r100 and r300 are mean accuracies over seeds at those rounds):", B))
+S.append(table(t, [1.8 * cm, 4.0 * cm, 1.9 * cm, 1.6 * cm, 1.6 * cm, 1.6 * cm, 1.8 * cm, 1.6 * cm, PW - 15.9 * cm], [("LINEABOVE", (0, 6), (-1, 6), 1.2, colors.black)]))
+S.append(PageBreak())
+S.append(Paragraph("Table VIII in the paper's layout: paper, ours, and the difference", H2))
+LAB8 = {"cmfl": "CM-FL", "hgb": "HGB-FL", "dgb": "CM-FL<br/>+ DGB", "dgb_pcw": "Our Method<br/>DGB + PCW", "umfl": "UM-FL<br/>upper bound"}
+by = {(r["task"], r["method"]): r for r in C8}
+
+
+def t8_block(task, kind):
+    data = [[P("Global round", CCB)] + [P(LAB8[k], CCB) for k in KEYS]]
+    for i, rd in enumerate(ROUNDS):
+        vals = [TABLE_VIII[task][k][i] if kind == "paper" else by[(task, k)]["curve"][i] - (TABLE_VIII[task][k][i] if kind == "diff" else 0) for k in KEYS]
+        fl = vals[:4]; best = max(fl); tie = len({round(v, 3) for v in fl}) <= 1
+        data.append([P(rd, CCB)] + [P((f"{v:+.2f}" if kind == "diff" else (f"<b>≃ {v:.2f}</b>" if (k != "umfl" and not tie and abs(v - best) < 1e-9) else f"≃ {v:.2f}")), CC) for k, v in zip(KEYS, vals)])
+    tb = Table(data, colWidths=[2.2 * cm] + [(PW - 2.2 * cm) / 5] * 5)
+    st = [("GRID", (0, 0), (-1, -1), .4, GRID), ("BACKGROUND", (0, 0), (-1, 0), HEAD), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]
+    st += [("BACKGROUND", (0, i), (-1, i), colors.HexColor("#F4F8FD")) for i in range(2, len(ROUNDS) + 1, 2)]
+    tb.setStyle(TableStyle(st)); return tb
+
+
+for task, ttl in (("binary", "Binary classification (stage I vs II)"), ("multi", "Multi-class classification (stage I / II / III)")):
+    S.append(KeepTogether([Paragraph(f"<b>{ttl}</b>: paper (Table VIII)", B), t8_block(task, "paper"), Spacer(1, 4), Paragraph(f"<b>{ttl}</b>: ours", B), t8_block(task, "ours"), Spacer(1, 4),
+                           Paragraph(f"<b>{ttl}</b>: ours minus paper (percentage points)", B), t8_block(task, "diff"), Spacer(1, 8)]))
+S.append(Paragraph("Every learning rate tried (round-600 accuracy, mean over seeds, n = seeds; * = at the no-learning level):", B))
+for r in C8:
+    line = "; ".join(f"{o['lr']:g}: {o['mean']:.1f} (n={o['n']})" for o in r["tried"])
+    S.append(Paragraph(f"<b>{r['task']} {r['name']}</b> (paper {r['paper']:.2f}): {line}", ParagraphStyle("tried", parent=B, fontSize=7.4, leading=10)))
+S.append(PageBreak())
+S.append(Paragraph("4.6 Table IX: dominant-modality scenarios (not run)", H2))
+S.append(Paragraph("The paper varies how many institutions hold one, two or three modalities: <b>uni-modal dominant</b> (2/3 of the institutions uni-modal, 1/6 bi-modal, 1/6 tri-modal), <b>bi-modal dominant</b> (1/6, 2/3, 1/6) and "
+                   "<b>tri-modal dominant</b> (1/6, 1/6, 2/3), and reports the global-model accuracy of CM-FL, CM-FL + DGB and its own method, type-based heterogeneity. The paper's values:", B))
+for task, ttl in (("binary", "Binary classification"), ("multi", "Multi-class classification")):
+    dd = [[P("Method", CB), P("Uni-modal", CB), P("Bi-modal", CB), P("Tri-modal", CB), P("Ours", CB)]]
+    for k in ("cmfl", "dgb", "dgb_pcw"):
+        dd.append([P({"cmfl": "CM-FL", "dgb": "CM-FL + DGB", "dgb_pcw": "Our Method (DGB + PCW)"}[k], CB)] + [P(f"≃ {v:.2f}", CC) for v in TABLE_IX[task][k]] + [P("not run", CC)])
+    S += [Paragraph(f"<b>{ttl}</b> (paper, Table IX)", B), table(dd, [5.2 * cm, 2.8 * cm, 2.8 * cm, 2.8 * cm, PW - 13.6 * cm]), Spacer(1, 6)]
+S.append(Paragraph("Our code uses the paper's fixed 21-institution layout of Table III. The paper describes the three scenarios only by fractions of institutions, without the number of institutions or how the data is divided, so the layouts have to be defined first "
+                   "(the code now contains an 18-institution version of each scenario, 12 institutions in the dominant group and 3 in each of the others, which is our assumption). The experiment itself needs 3 methods x 2 tasks x 3 scenarios with several "
+                   "learning rates and 3 seeds each and was not run.", B))
 S.append(PageBreak())
 
 # ===================================================================== 5 supplementary (plain)
@@ -278,11 +373,11 @@ S += bullets([f"All {n_runs} stored runs (every learning rate and input variant 
 S.append(Paragraph("7. Limitations and notes", H1))
 S += bullets(["<b>T-stage input and per-row learning rate</b> (Section 4.1) are the basis of the main table; Section 5 shows the result without them.",
               "<b>PCW has almost no effect in our implementation.</b> The raw inner products of Eq. (18) are tiny (about 1e-4 to 1e-6), so the softmax of Eq. (19) gives near-uniform weights and DGB+PCW behaves like CM-FL+DGB. "
-              "The authors' released code does not contain a PCW step either. As a result the paper's gain of PCW over DGB is not reproduced; DGB+PCW matches the paper's number in the multi-class row by coincidence.",
+              "The authors' released code does not contain a PCW step either. As a result the paper's gain of PCW over DGB is not reproduced, and the DGB+PCW values come from the DGB part, not from PCW.",
               "<b>HGB-FL</b> is our approximation of the cited method, so its row is not a faithful replica of the paper's baseline.",
               "<b>Patients and image features</b> differ from the paper's (1525 vs 1458 patients; our own feature extraction instead of the authors' pipeline).",
               "<b>mRNA encoder depth</b>: the paper chose the medium encoder; the final runs use the small one (a medium-encoder check gave no gain).",
-              "<b>No-learning level</b>: binary 59.5% (always predicting stage II), multi-class about 54.4% (most frequent stage within each cohort). Multi-class CM-FL+DGB (paper 53.83) is the one row outside ±3: at learning rates that give a value near the paper's the model sits on this no-learning level, and at rates where it learns it ends above 58%.",
+              "<b>No-learning level</b>: binary 59.5% (always predicting stage II), multi-class about 54.4% (most frequent stage within each cohort). For multi-class CM-FL+DGB (paper 53.83) the paper's value sits at this no-learning level: at learning rates that give a value near it the model stays on the plateau, and at rates where it learns it ends above 58%.",
               "The paper's curves are single runs; ours are means over 3 seeds, with standard deviations up to 6 points in some multi-class rows."])
 SimpleDocTemplate(os.path.join(ROOT, "Base_Paper_Implementation_Report.pdf"), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.5 * cm, bottomMargin=1.6 * cm,
                   title="Implementation of Borazjani et al. (TMI 2025): results", author="").build(S, onFirstPage=footer, onLaterPages=footer)

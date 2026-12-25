@@ -95,4 +95,34 @@ for ax, task, ttl in ((axs[0], "binary", "Binary"), (axs[1], "multi", "Multi-cla
 axs[0].legend(frameon=False, fontsize=8.5, loc="upper left")
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, "fig_final_bars.png"), dpi=200, bbox_inches="tight", facecolor="white"); plt.close(fig)
+
+# ---- 5. class-based (Table VIII): curves and final bars ----------------------------------------------------------------------
+cpath = os.path.join(ROOT, "results", "final_tables", "class_based_data.json")
+if os.path.exists(cpath):
+    C8 = json.load(open(cpath))
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4.3))
+    for ax, task, ttl in ((axs[0], "binary", "Binary (stage I vs II), class-based"), (axs[1], "multi", "Multi-class (stage I / II / III), class-based")):
+        for r in [x for x in C8 if x["task"] == task]:
+            c = MCOL[r["method"]]
+            ax.plot(range(0, 601, 100), r["paper_curve"], ls="--", marker="o", ms=4, color=c, lw=1.3, alpha=0.9)
+            ax.plot(range(0, 601, 100), r["curve"], color=c, lw=2.0)
+        ax.set_title(ttl, color=NAVY, fontweight="bold", fontsize=11); ax.set_xlabel("global round"); ax.set_ylabel("accuracy (%)"); ax.grid(alpha=0.25)
+    handles = [plt.Line2D([], [], color=MCOL[k], lw=2.4, label=MNAME[k]) for k in MCOL] + [
+        plt.Line2D([], [], color="#555", lw=2, label="ours (mean of 3 seeds)"), plt.Line2D([], [], color="#555", lw=1.3, ls="--", marker="o", ms=4, label="paper, Table VIII")]
+    fig.legend(handles=handles, loc="lower center", ncol=7, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(os.path.join(OUT, "fig_curves_class.png"), dpi=200, bbox_inches="tight", facecolor="white"); plt.close(fig)
+
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4.0))
+    for ax, task, ttl in ((axs[0], "binary", "Binary, class-based"), (axs[1], "multi", "Multi-class, class-based")):
+        rs = [x for x in C8 if x["task"] == task]; xs = range(len(rs))
+        ax.bar([x - 0.2 for x in xs], [r["paper"] for r in rs], 0.4, color="#C9D2DC", label="paper (Table VIII)")
+        ax.bar([x + 0.2 for x in xs], [r["mean"] for r in rs], 0.4, yerr=[r["std"] for r in rs], color=[MCOL[r["method"]] for r in rs], error_kw=dict(ecolor="#333", lw=1, capsize=2), label="ours")
+        for x, r in zip(xs, rs):
+            ax.text(x - 0.2, r["paper"] + 1, f"{r['paper']:.1f}", ha="center", fontsize=7.5, color="#555")
+            ax.text(x + 0.2, r["mean"] + r["std"] + 1, f"{r['mean']:.1f}", ha="center", fontsize=7.5, color=INK, fontweight="bold")
+        ax.set_xticks(list(xs)); ax.set_xticklabels([MNAME[r["method"]] for r in rs], fontsize=8.5); ax.set_ylim(30, 95); ax.set_ylabel("accuracy at round 600 (%)")
+        ax.set_title(ttl, color=NAVY, fontweight="bold", fontsize=11); ax.grid(axis="y", alpha=0.25)
+    axs[0].legend(frameon=False, fontsize=8.5, loc="upper left"); fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "fig_final_bars_class.png"), dpi=200, bbox_inches="tight", facecolor="white"); plt.close(fig)
 print("figures written to", OUT, os.listdir(OUT))
