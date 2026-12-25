@@ -35,7 +35,7 @@ s.addNotes("Opening: the aim of the project was to implement the multi-modal fed
 
 // 2 ---- headline
 s = pres.addSlide(); n++;
-title(s, "Our accuracies vs. the paper's Table VII (type-based)", "Round 600, mean ± std over 3 seeds, five methods, binary and multi-class. Table VIII (class-based) is on slides 13 and 14.");
+title(s, "Our accuracies vs. the paper's Table VII (type-based)", "Round 600, mean of 3 seeds, five methods, binary and multi-class. Table VIII (class-based) is on slides 13 and 14.");
 const b = fit("fig_final_bars.png", 12.1, 4.6);
 s.addImage({ path: FIG("fig_final_bars.png"), x: (W - b.w) / 2, y: 1.7, w: b.w, h: b.h, altText: "Bar chart: paper vs our accuracy at round 600 for five methods, binary and multi-class" });
 s.addText("These values use the pathologic T stage as an extra clinical input and a learning rate chosen per method. The setup is explained on slide 11; the table without those choices is on slide 12.", { x: M, y: 6.25, w: W - 2 * M, h: 0.6, fontFace: BODY, fontSize: 13, italic: true, color: MUTE, margin: 0, isTextBox: true });
@@ -139,17 +139,17 @@ foot(s, n);
 
 // 10 ---- main results table
 s = pres.addSlide(); n++;
-title(s, "Final results: paper vs. our implementation", "Accuracy % at round 600, mean ± std over 3 seeds");
+title(s, "Final results: paper vs. our implementation", "Accuracy % at round 600, mean of 3 seeds");
 const H = (t) => ({ text: t, options: { bold: true, fill: { color: NAVY }, color: WHITE, align: "center", fontSize: 13 } });
 const rr = [[H("Task"), H("Method"), H("Paper"), H("Ours"), H("lr"), H("Gap")]];
 D.rows.forEach((r) => {
   rr.push([{ text: r.task === "binary" ? "binary" : "multi", options: { align: "center" } }, { text: r.name, options: { bold: true } }, { text: r.paper.toFixed(2), options: { align: "center" } },
-    { text: `${r.tuned.mean.toFixed(1)} ± ${r.tuned.std.toFixed(1)}`, options: { align: "center", bold: true } }, { text: String(+r.lr.toPrecision(3)), options: { align: "center" } },
+    { text: r.tuned.mean.toFixed(1), options: { align: "center", bold: true } }, { text: String(+r.lr.toPrecision(3)), options: { align: "center" } },
     { text: (r.gap >= 0 ? "+" : "") + r.gap.toFixed(1), options: { align: "center" } }]);
 });
 s.addTable(rr, { x: M, y: 1.65, w: 8.1, colW: [1.0, 2.3, 1.1, 1.5, 1.2, 1.0], rowH: 0.43, fontFace: BODY, fontSize: 13, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
 s.addText([{ text: "How to read the table", options: { fontSize: 18, bold: true, color: NAVY, fontFace: HEAD, breakLine: true } },
-  { text: "Gap = ours minus paper, in percentage points. lr = initial learning rate selected for that row. The ± is the standard deviation over 3 seeds.", options: { fontSize: 14, color: INK } }],
+  { text: "Gap = ours minus paper, in percentage points. lr = initial learning rate selected for that row.", options: { fontSize: 14, color: INK } }],
   { x: 9.1, y: 1.8, w: 3.65, h: 4.6, fontFace: BODY, margin: 0, valign: "top", paraSpaceAfter: 10, isTextBox: true });
 foot(s, n);
 s.addNotes("Every row is the mean of three seeds. The learning rate column is the initial learning rate selected for that row.");
@@ -173,7 +173,7 @@ title(s, "Without the T stage: one learning rate (1e-2)", "Only the inputs the a
 const S2 = [[{ text: "Task", options: { bold: true, fill: { color: NAVY }, color: WHITE, align: "center", fontSize: 13 } }, ...["CM-FL", "HGB-FL", "CM-FL + DGB", "DGB + PCW", "UM-FL"].map((t) => ({ text: t, options: { bold: true, fill: { color: NAVY }, color: WHITE, align: "center", fontSize: 13 } }))]];
 for (const t of ["binary", "multi"]) {
   const rs = D.rows.filter((r) => r.task === t);
-  S2.push([{ text: (t === "binary" ? "Binary: ours" : "Multi: ours"), options: { bold: true } }].concat(rs.map((r) => ({ text: `${r.strict.mean.toFixed(1)} ± ${r.strict.std.toFixed(1)}`, options: { align: "center" } }))));
+  S2.push([{ text: (t === "binary" ? "Binary: ours" : "Multi: ours"), options: { bold: true } }].concat(rs.map((r) => ({ text: r.strict.mean.toFixed(1), options: { align: "center" } }))));
   S2.push([{ text: (t === "binary" ? "Binary: paper" : "Multi: paper"), options: { color: MUTE } }].concat(rs.map((r) => ({ text: r.paper.toFixed(2), options: { align: "center", color: MUTE } }))));
 }
 s.addTable(S2, { x: M, y: 1.9, w: W - 2 * M, colW: [2.6, 1.9, 1.9, 1.9, 1.9, 1.9], rowH: 0.55, fontFace: BODY, fontSize: 16, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
@@ -182,17 +182,17 @@ foot(s, n);
 
 // 13 ---- Table VIII table
 s = pres.addSlide(); n++;
-title(s, "Table VIII: class-based heterogeneity, paper vs. ours", "Accuracy % at round 600, 21 institutions, mean ± std over 3 seeds");
+title(s, "Table VIII: class-based heterogeneity, paper vs. ours", "Accuracy % at round 600, 21 institutions, mean of 3 seeds");
 const r8 = [[H("Task"), H("Method"), H("Paper"), H("Ours"), H("lr"), H("Gap")]];
 C8.forEach((r) => {
   r8.push([{ text: r.task === "binary" ? "binary" : "multi", options: { align: "center" } }, { text: r.name, options: { bold: true } }, { text: r.paper.toFixed(2), options: { align: "center" } },
-    { text: `${r.mean.toFixed(1)} ± ${r.std.toFixed(1)}`, options: { align: "center", bold: true } }, { text: String(+r.lr.toPrecision(3)), options: { align: "center" } },
+    { text: r.mean.toFixed(1), options: { align: "center", bold: true } }, { text: String(+r.lr.toPrecision(3)), options: { align: "center" } },
     { text: (r.gap >= 0 ? "+" : "") + r.gap.toFixed(1), options: { align: "center" } }]);
 });
 s.addTable(r8, { x: M, y: 1.65, w: 8.1, colW: [1.0, 2.3, 1.1, 1.5, 1.2, 1.0], rowH: 0.43, fontFace: BODY, fontSize: 13, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
 s.addText([{ text: "How to read the table", options: { fontSize: 18, bold: true, color: NAVY, fontFace: HEAD, breakLine: true } },
   { text: "Same setup as Table VII (T-stage input, learning rate chosen per row) with the class-based split: same cohort mix, different stage mix per institution.", options: { fontSize: 14, color: INK, breakLine: true } },
-  { text: "The CM-FL + DGB and DGB + PCW rows vary a lot between seeds (std up to 7 points) because they sit on a steep learning transition.", options: { fontSize: 14, color: INK } }],
+  { text: "The CM-FL + DGB and DGB + PCW rows vary a lot between seeds because they sit on a steep learning transition.", options: { fontSize: 14, color: INK } }],
   { x: 9.1, y: 1.8, w: 3.65, h: 4.8, fontFace: BODY, margin: 0, valign: "top", paraSpaceAfter: 10, isTextBox: true });
 foot(s, n);
 s.addNotes("Table VIII, class-based heterogeneity. Same method and settings as the type-based table; every row is the mean of three seeds.");

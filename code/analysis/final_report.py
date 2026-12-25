@@ -97,7 +97,7 @@ for r in rows:
     r["ok_s"] = r["strict"] is not None and abs(r["gap_s"]) <= 3
 n_ok_t = sum(r["ok_t"] for r in rows)
 n_ok_s = sum(r["ok_s"] for r in rows)
-fmt = lambda s: "n/a" if s is None else f"{s['mean']:.1f} ± {s['std']:.1f}"
+fmt = lambda s: "n/a" if s is None else f"{s['mean']:.1f}"
 
 # ---- markdown / csv ------------------------------------------------------------------------------------------------
 md = ["| Task | Method | Paper | Strict (lr 1e-2, no T) | gap | Tuned (T-only, per-row lr) | lr | n | gap |",

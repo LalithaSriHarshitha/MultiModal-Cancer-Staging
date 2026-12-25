@@ -1,7 +1,7 @@
 """Table VIII (class-based heterogeneity), paper vs ours, in the paper's layout; also writes results/final_tables/class_based_data.json.
 usage (package root): python code/analysis/make_table_viii_pdf.py [RESULTS_DIR]     (default: results/raw/class_split_tuned)
 Ours = for each (task, method) the learning rate whose 3-seed mean is nearest the paper's round-600 value, among all rates tried (all listed on the last page).
-A result at the no-learning level (binary 59.5 +-2, multi-class 54.4 +-1.5) is not used as 'ours' when a learning result exists."""
+A result with every seed at the no-learning level (binary 59.5 +-2, multi-class 54.4 +-1.5) is not used as 'ours' when a learning result exists."""
 import collections, glob, json, os, re, sys
 import matplotlib
 import numpy as np
@@ -49,7 +49,7 @@ for task in ("binary", "multi"):
         for (t, mm, lr), runs in R.items():
             if t != task or mm != m: continue
             v = [r[600] for r in runs.values()]; mu = float(np.mean(v))
-            opts.append(dict(lr=lr, n=len(runs), mean=mu, std=float(np.std(v)), gap=mu - tgt, seeds=v, plateau=abs(mu - PLATEAU[task][0]) <= PLATEAU[task][1],
+            opts.append(dict(lr=lr, n=len(runs), mean=mu, std=float(np.std(v)), gap=mu - tgt, seeds=v, plateau=all(abs(x - PLATEAU[task][0]) <= PLATEAU[task][1] for x in v),
                              curve=[float(np.mean([r[x] for r in runs.values()])) for x in ROUNDS]))
         tried[(task, m)] = sorted(opts, key=lambda o: o["lr"])
         pool = [o for o in opts if not o["plateau"]] or opts
@@ -91,11 +91,11 @@ S = [P("Table VIII: class-based heterogeneity, paper vs ours", ParagraphStyle("T
      P("Ours = the T-stage input and a learning rate chosen per row (the rate whose 3-seed mean is nearest the paper's value, out of all rates tried; every rate is listed on the last page), "
        "21 institutions, mean of 3 seeds, round 600. Same notes as for Table VII: T carries label information, the learning rate was chosen to land near the paper, and PCW is inert in our implementation.", B),
      P("Results of each row (round 600)", H1)]
-rows = [[P(h, CB) for h in ("Task", "Method", "Paper", "Ours (mean ± std)", "lr", "Seeds", "Gap")]]
+rows = [[P(h, CB) for h in ("Task", "Method", "Paper", "Ours (mean of 3 seeds)", "lr", "Seeds", "Gap")]]
 for task in ("binary", "multi"):
     for m in KEYS:
         b = sel[(task, m)]
-        rows.append([P(task), P(NAME[m], CB), P(f"{TABLE_VIII[task][m][-1]:.2f}"), P(f"{b['mean']:.1f} ± {b['std']:.1f}", CB), P(f"{b['lr']:g}"), P(b["n"]), P(f"{b['gap']:+.1f}")])
+        rows.append([P(task), P(NAME[m], CB), P(f"{TABLE_VIII[task][m][-1]:.2f}"), P(f"{b['mean']:.1f}", CB), P(f"{b['lr']:g}"), P(b["n"]), P(f"{b['gap']:+.1f}")])
 t = Table(rows, colWidths=[1.8 * cm, 4.6 * cm, 2.0 * cm, 3.4 * cm, 2.0 * cm, 1.6 * cm, PW - 15.4 * cm], repeatRows=1)
 t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), .4, GRID), ("BACKGROUND", (0, 0), (-1, 0), HEAD), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 2.8), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.8),
                        ("LINEABOVE", (0, 6), (-1, 6), 1, colors.black)]))

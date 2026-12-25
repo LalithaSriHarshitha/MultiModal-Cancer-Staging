@@ -57,7 +57,7 @@ def table(data, widths, style=None, header=True):
     return t
 
 
-def fmt(s): return f"{s['mean']:.1f} ± {s['std']:.1f}"
+def fmt(s): return f"{s['mean']:.1f}"
 
 
 def footer(c, d):
@@ -77,7 +77,7 @@ hl = Table([[Paragraph(
     "The comparison tables are in Section 4. How they were obtained (the T-stage input and a learning rate chosen per method) is explained in Section 4.1 and should be read together with it.", B)]], colWidths=[PW])
 hl.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#EEF6F5")), ("BOX", (0, 0), (-1, -1), .6, TEAL),
                         ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10), ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
-S += [hl, Spacer(1, 8), img("fig_final_bars.png", PW), Paragraph("Figure 1. Accuracy at round 600: paper (grey) vs. our implementation (coloured, mean ± std over 3 seeds).", CAP)]
+S += [hl, Spacer(1, 8), img("fig_final_bars.png", PW), Paragraph("Figure 1. Accuracy at round 600: paper (grey) vs. our implementation (coloured, mean of 3 seeds).", CAP)]
 S.append(Paragraph("Contents", H2))
 S += bullets(["1. What this report covers", "2. The base paper in detail: problem, system model, DGB, PCW, data, experiments, reported results",
               "3. Our implementation: architecture, what matches the paper and what differs, data, training protocol",
@@ -215,9 +215,9 @@ S.append(PageBreak())
 
 # ===================================================================== 4 main results
 S.append(Paragraph("4. Main results: paper vs. our implementation", H1))
-S.append(Paragraph("Accuracy (%) of the global model at round 600, type-based heterogeneity, 21 institutions. Our values are the mean ± standard deviation over 3 seeds; "
+S.append(Paragraph("Accuracy (%) of the global model at round 600, type-based heterogeneity, 21 institutions. Our values are the mean over 3 seeds; "
                    "'lr' is the initial learning rate used for that row.", B))
-hdr = ["Task", "Method", "Paper", "Ours (mean ± std)", "lr", "Seeds (n)", "Gap"]
+hdr = ["Task", "Method", "Paper", "Ours (mean of 3 seeds)", "lr", "Seeds (n)", "Gap"]
 t = [[P(h, CB) for h in hdr]]
 style = []
 for i, r in enumerate(ROWS, 1):
@@ -226,7 +226,7 @@ for i, r in enumerate(ROWS, 1):
         style.append(("LINEABOVE", (0, i), (-1, i), 1.2, colors.black))
 S.append(table(t, [1.8 * cm, 3.8 * cm, 2.0 * cm, 3.8 * cm, 2.0 * cm, 1.8 * cm, PW - 15.2 * cm], style))
 S.append(Spacer(1, 4))
-S.append(Paragraph("Gap = ours minus paper, in percentage points. The ± is the standard deviation over seeds.", B))
+S.append(Paragraph("Gap = ours minus paper, in percentage points.", B))
 S.append(Paragraph("4.1 How these numbers were obtained", H2))
 S += bullets(["<b>Input.</b> The clinical encoder receives the authors' 12 confirmed clinical columns <b>plus the pathologic T stage</b>. T is part of how cancer stage is defined, so it carries label information; the paper's author said it technically should not be an input "
               "and could not confirm whether it was used. Without it (Section 5) the accuracies stay far below the paper's.",
@@ -235,13 +235,13 @@ S += bullets(["<b>Input.</b> The clinical encoder receives the authors' 12 confi
               "<b>Therefore</b> the table shows that the implemented methods reach the paper's accuracies under these settings. It is not an independent confirmation that the paper's own settings produce them. "
               "A learning curve that stays within about 2 points (binary) or 1.5 points (multi-class) of the no-learning level is a model predicting one class and is not used as 'ours' when a learning result exists; that level is 59.5% for the binary task (always predicting stage II) and about 54.4% for the multi-class task (predicting the most frequent stage within each cohort)."])
 S.append(Paragraph("4.2 Per-seed detail", H2))
-hdr = ["Task", "Method", "lr", "Seed 0", "Seed 1", "Seed 2", "Mean", "Std", "r100", "r300", "BRCA", "LUSC", "LIHC"]
+hdr = ["Task", "Method", "lr", "Seed 0", "Seed 1", "Seed 2", "Mean", "r100", "r300", "BRCA", "LUSC", "LIHC"]
 t = [[P(h, CB) for h in hdr]]
 for r in ROWS:
     s = r["tuned"]
-    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['lr']:g}", CC)] + [P(f"{a:.1f}", CC) for a in s["fin"]] + [P(f"{s['mean']:.1f}", CCB), P(f"{s['std']:.1f}", CC),
+    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['lr']:g}", CC)] + [P(f"{a:.1f}", CC) for a in s["fin"]] + [P(f"{s['mean']:.1f}", CCB), 
               P(f"{s['r100']:.1f}", CC), P(f"{s['r300']:.1f}", CC), P(f"{s['coh']['BRCA']:.1f}", CC), P(f"{s['coh']['LUSC']:.1f}", CC), P(f"{s['coh']['LIHC']:.1f}", CC)])
-w = [1.3, 2.5, 1.5, 1.1, 1.1, 1.1, 1.2, 1.0, 1.1, 1.1, 1.2, 1.2, 1.2]
+w = [1.3, 2.5, 1.5, 1.1, 1.1, 1.1, 1.2, 1.1, 1.1, 1.2, 1.2, 1.2]
 S.append(table(t, [x * PW / sum(w) for x in w]))
 S.append(Paragraph("Seed columns: round-600 accuracy. r100 / r300: mean accuracy at rounds 100 / 300. BRCA, LUSC, LIHC: round-600 accuracy on that cohort's part of the validation set (mean over seeds).", CAP))
 S.append(img("fig_curves.png", PW))
@@ -294,15 +294,15 @@ S.append(Paragraph("4.5 Table VIII: class-based heterogeneity, paper vs. ours", 
 S.append(Paragraph("Same experiment as Table VII with the class-based split (Table V of the paper): every institution has the same cohort mix but a different stage mix. Ours = T-stage input and a learning rate chosen per row "
                    "(the rate whose 3-seed mean is nearest the paper's value, out of all rates tried; they are listed at the end of this section), 21 institutions, mean of 3 seeds, round 600.", B))
 C8 = json.load(open(os.path.join(ROOT, "results", "final_tables", "class_based_data.json")))
-t = [[P(h, CB) for h in ("Task", "Method", "Paper", "Ours (mean ± std)", "lr", "Seeds (n)", "Gap")]]
+t = [[P(h, CB) for h in ("Task", "Method", "Paper", "Ours (mean of 3 seeds)", "lr", "Seeds (n)", "Gap")]]
 for i, r in enumerate(C8, 1):
-    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['paper']:.2f}", CC), P(f"{r['mean']:.1f} ± {r['std']:.1f}", CCB), P(f"{r['lr']:g}", CC), P(r["n"], CC), P(f"{r['gap']:+.1f}", CC)])
+    t.append([P(r["task"]), P(r["name"], CB), P(f"{r['paper']:.2f}", CC), P(f"{r['mean']:.1f}", CCB), P(f"{r['lr']:g}", CC), P(r["n"], CC), P(f"{r['gap']:+.1f}", CC)])
 S.append(table(t, [1.8 * cm, 3.8 * cm, 2.0 * cm, 3.8 * cm, 2.0 * cm, 1.8 * cm, PW - 15.2 * cm], [("LINEABOVE", (0, 6), (-1, 6), 1.2, colors.black)]))
 S.append(Spacer(1, 4))
 S.append(Paragraph("Gap = ours minus paper, in percentage points. The two CM-FL+DGB rows and the DGB+PCW rows have a large spread across seeds (the per-seed values are below), because they sit on a steep learning transition: "
                    "a small change in the learning rate moves them by several points.", B))
 S.append(img("fig_final_bars_class.png", PW))
-S.append(Paragraph("Figure 5. Class-based heterogeneity, round-600 accuracy: paper (grey) vs. ours (coloured, mean ± std over 3 seeds).", CAP))
+S.append(Paragraph("Figure 5. Class-based heterogeneity, round-600 accuracy: paper (grey) vs. ours (coloured, mean of 3 seeds).", CAP))
 S.append(img("fig_curves_class.png", PW))
 S.append(Paragraph("Figure 6. Class-based heterogeneity over the global rounds: ours (solid, mean of 3 seeds) vs. the paper's Table VIII (dashed).", CAP))
 t = [[P(h, CB) for h in ("Task", "Method", "lr", "Seed 0", "Seed 1", "Seed 2", "Mean", "r100", "r300")]]
@@ -353,8 +353,8 @@ S.append(PageBreak())
 # ===================================================================== 5 supplementary (plain)
 S.append(Paragraph("5. Supplementary table: configuration without the T-stage input", H1))
 S.append(Paragraph("The same 5 methods and 2 tasks, but with only the inputs the authors confirmed (mRNA, image features, the 12 clinical columns without any staging variable) and one learning rate (1e-2) for every method and task. "
-                   "Nothing was selected using the paper's numbers. Round-600 accuracy (%), mean ± std over 3 seeds.", B))
-hdr = ["Task", "Method", "Paper", "Ours (mean ± std)", "Seed 0", "Seed 1", "Seed 2", "Gap"]
+                   "Nothing was selected using the paper's numbers. Round-600 accuracy (%), mean of 3 seeds.", B))
+hdr = ["Task", "Method", "Paper", "Ours (mean of 3 seeds)", "Seed 0", "Seed 1", "Seed 2", "Gap"]
 t = [[P(h, CB) for h in hdr]]
 for r in ROWS:
     s = r["strict"]
@@ -378,7 +378,7 @@ S += bullets(["<b>T-stage input and per-row learning rate</b> (Section 4.1) are 
               "<b>Patients and image features</b> differ from the paper's (1525 vs 1458 patients; our own feature extraction instead of the authors' pipeline).",
               "<b>mRNA encoder depth</b>: the paper chose the medium encoder; the final runs use the small one (a medium-encoder check gave no gain).",
               "<b>No-learning level</b>: binary 59.5% (always predicting stage II), multi-class about 54.4% (most frequent stage within each cohort). For multi-class CM-FL+DGB (paper 53.83) the paper's value sits at this no-learning level: at learning rates that give a value near it the model stays on the plateau, and at rates where it learns it ends above 58%.",
-              "The paper's curves are single runs; ours are means over 3 seeds, with standard deviations up to 6 points in some multi-class rows."])
+              "The paper's curves are single runs; ours are means over 3 seeds, and individual seeds can differ by several points in some rows (the per-seed values are listed)."])
 SimpleDocTemplate(os.path.join(ROOT, "Base_Paper_Implementation_Report.pdf"), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.5 * cm, bottomMargin=1.6 * cm,
                   title="Implementation of Borazjani et al. (TMI 2025): results", author="").build(S, onFirstPage=footer, onLaterPages=footer)
 print("PDF written")

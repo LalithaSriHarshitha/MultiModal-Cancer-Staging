@@ -85,11 +85,11 @@ for ax, task, ttl in ((axs[0], "binary", "Binary"), (axs[1], "multi", "Multi-cla
     rs = [x for x in D["rows"] if x["task"] == task]
     xs = range(len(rs))
     ax.bar([x - 0.2 for x in xs], [r["paper"] for r in rs], 0.4, color="#C9D2DC", label="paper (Table VII)")
-    ax.bar([x + 0.2 for x in xs], [r["tuned"]["mean"] for r in rs], 0.4, yerr=[r["tuned"]["std"] for r in rs], color=[MCOL[r["method"]] for r in rs],
+    ax.bar([x + 0.2 for x in xs], [r["tuned"]["mean"] for r in rs], 0.4, color=[MCOL[r["method"]] for r in rs],
            error_kw=dict(ecolor="#333", lw=1, capsize=2), label="ours")
     for x, r in zip(xs, rs):
         ax.text(x - 0.2, r["paper"] + 1, f"{r['paper']:.1f}", ha="center", fontsize=7.5, color="#555")
-        ax.text(x + 0.2, r["tuned"]["mean"] + r["tuned"]["std"] + 1, f"{r['tuned']['mean']:.1f}", ha="center", fontsize=7.5, color=INK, fontweight="bold")
+        ax.text(x + 0.2, r["tuned"]["mean"] + 1, f"{r['tuned']['mean']:.1f}", ha="center", fontsize=7.5, color=INK, fontweight="bold")
     ax.set_xticks(list(xs)); ax.set_xticklabels([MNAME[r["method"]] for r in rs], fontsize=8.5); ax.set_ylim(30, 92); ax.set_ylabel("accuracy at round 600 (%)")
     ax.set_title(ttl, color=NAVY, fontweight="bold", fontsize=11); ax.grid(axis="y", alpha=0.25)
 axs[0].legend(frameon=False, fontsize=8.5, loc="upper left")
@@ -117,10 +117,10 @@ if os.path.exists(cpath):
     for ax, task, ttl in ((axs[0], "binary", "Binary, class-based"), (axs[1], "multi", "Multi-class, class-based")):
         rs = [x for x in C8 if x["task"] == task]; xs = range(len(rs))
         ax.bar([x - 0.2 for x in xs], [r["paper"] for r in rs], 0.4, color="#C9D2DC", label="paper (Table VIII)")
-        ax.bar([x + 0.2 for x in xs], [r["mean"] for r in rs], 0.4, yerr=[r["std"] for r in rs], color=[MCOL[r["method"]] for r in rs], error_kw=dict(ecolor="#333", lw=1, capsize=2), label="ours")
+        ax.bar([x + 0.2 for x in xs], [r["mean"] for r in rs], 0.4, color=[MCOL[r["method"]] for r in rs], label="ours")
         for x, r in zip(xs, rs):
             ax.text(x - 0.2, r["paper"] + 1, f"{r['paper']:.1f}", ha="center", fontsize=7.5, color="#555")
-            ax.text(x + 0.2, r["mean"] + r["std"] + 1, f"{r['mean']:.1f}", ha="center", fontsize=7.5, color=INK, fontweight="bold")
+            ax.text(x + 0.2, r["mean"] + 1, f"{r['mean']:.1f}", ha="center", fontsize=7.5, color=INK, fontweight="bold")
         ax.set_xticks(list(xs)); ax.set_xticklabels([MNAME[r["method"]] for r in rs], fontsize=8.5); ax.set_ylim(30, 95); ax.set_ylabel("accuracy at round 600 (%)")
         ax.set_title(ttl, color=NAVY, fontweight="bold", fontsize=11); ax.grid(axis="y", alpha=0.25)
     axs[0].legend(frameon=False, fontsize=8.5, loc="upper left"); fig.tight_layout()

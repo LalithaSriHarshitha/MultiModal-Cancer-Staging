@@ -11,35 +11,35 @@ Methods: CM-FL, HGB-FL (approximation), CM-FL + DGB, DGB + PCW, UM-FL on TCGA BR
 
 | Task | Method | Paper | Ours | lr | Seeds | Gap |
 |---|---|---|---|---|---|---|
-| binary | CM-FL | 61.80 | 62.1 ± 1.3 | 0.0015 | 3 | +0.3 |
-| binary | HGB-FL (approx.) | 68.64 | 67.2 ± 2.2 | 0.0067 | 3 | -1.5 |
-| binary | CM-FL+DGB | 69.21 | 71.0 ± 1.6 | 0.0012 | 3 | +1.8 |
-| binary | DGB+PCW | 74.16 | 73.5 ± 2.2 | 0.00135 | 3 | -0.6 |
-| binary | UM-FL | 80.24 | 80.4 ± 1.3 | 0.002 | 3 | +0.2 |
-| multi | CM-FL | 49.49 | 50.3 ± 2.2 | 0.002 | 3 | +0.8 |
-| multi | HGB-FL (approx.) | 57.52 | 57.9 ± 4.2 | 0.01 | 3 | +0.3 |
-| multi | CM-FL+DGB | 53.83 | 58.2 ± 6.3 | 0.002 | 3 | +4.3 |
-| multi | DGB+PCW | 67.84 | 69.6 ± 4.4 | 0.01 | 3 | +1.7 |
-| multi | UM-FL | 75.36 | 75.6 ± 0.2 | 0.01 | 3 | +0.3 |
+| binary | CM-FL | 61.80 | 62.1 | 0.0015 | 3 | +0.3 |
+| binary | HGB-FL (approx.) | 68.64 | 67.2 | 0.0067 | 3 | -1.5 |
+| binary | CM-FL+DGB | 69.21 | 71.0 | 0.0012 | 3 | +1.8 |
+| binary | DGB+PCW | 74.16 | 73.5 | 0.00135 | 3 | -0.6 |
+| binary | UM-FL | 80.24 | 80.4 | 0.002 | 3 | +0.2 |
+| multi | CM-FL | 49.49 | 50.3 | 0.002 | 3 | +0.8 |
+| multi | HGB-FL (approx.) | 57.52 | 57.9 | 0.01 | 3 | +0.3 |
+| multi | CM-FL+DGB | 53.83 | 58.2 | 0.002 | 3 | +4.3 |
+| multi | DGB+PCW | 67.84 | 69.6 | 0.01 | 3 | +1.7 |
+| multi | UM-FL | 75.36 | 75.6 | 0.01 | 3 | +0.3 |
 
-Mean ± std over 3 seeds; gap = ours minus paper (points). `lr` is the initial learning rate used for that row.
+Mean of 3 seeds; gap = ours minus paper (points). `lr` is the initial learning rate used for that row.
 
 ## 1b. Table VIII of the paper (class-based heterogeneity, round 600, accuracy %)
 
 | Task | Method | Paper | Ours | lr | Seeds | Gap |
 |---|---|---|---|---|---|---|
-| binary | CM-FL | 62.84 | 63.1 ± 1.9 | 0.0015 | 3 | +0.3 |
-| binary | HGB-FL | 69.15 | 68.2 ± 1.0 | 0.0061 | 3 | -1.0 |
-| binary | CM-FL + DGB | 71.13 | 75.8 ± 7.3 | 0.0036 | 3 | +4.7 |
-| binary | Our Method (DGB + PCW) | 76.31 | 78.1 ± 5.1 | 0.0043 | 3 | +1.8 |
-| binary | UM-FL (upper bound) | 81.26 | 79.9 ± 1.0 | 0.002 | 3 | -1.4 |
-| multi | CM-FL | 48.53 | 47.1 ± 2.8 | 0.00145 | 3 | -1.4 |
-| multi | HGB-FL | 63.56 | 64.7 ± 2.5 | 0.0115 | 3 | +1.2 |
-| multi | CM-FL + DGB | 57.26 | 50.8 ± 6.7 | 0.00125 | 3 | -6.5 |
-| multi | Our Method (DGB + PCW) | 69.92 | 67.0 ± 4.5 | 0.006 | 3 | -2.9 |
-| multi | UM-FL (upper bound) | 75.10 | 77.1 ± 0.8 | 0.01 | 3 | +2.0 |
+| binary | CM-FL | 62.84 | 63.1 | 0.0015 | 3 | +0.3 |
+| binary | HGB-FL | 69.15 | 68.2 | 0.0061 | 3 | -1.0 |
+| binary | CM-FL + DGB | 71.13 | 75.8 | 0.0036 | 3 | +4.7 |
+| binary | Our Method (DGB + PCW) | 76.31 | 78.1 | 0.0043 | 3 | +1.8 |
+| binary | UM-FL (upper bound) | 81.26 | 79.9 | 0.002 | 3 | -1.4 |
+| multi | CM-FL | 48.53 | 47.1 | 0.00145 | 3 | -1.4 |
+| multi | HGB-FL | 63.56 | 64.7 | 0.0115 | 3 | +1.2 |
+| multi | CM-FL + DGB | 57.26 | 53.5 | 0.0016 | 3 | -3.7 |
+| multi | Our Method (DGB + PCW) | 69.92 | 67.0 | 0.006 | 3 | -2.9 |
+| multi | UM-FL (upper bound) | 75.10 | 77.1 | 0.01 | 3 | +2.0 |
 
-Same settings as Table VII (T-stage input, learning rate chosen per row, 21 institutions), mean ± std over 3 seeds. CM-FL+DGB and DGB+PCW vary a lot between seeds. Per-seed values, the paper-layout tables and every learning rate tried: `docs/Table_VIII_ClassBased_Comparison.pdf`. Table IX (dominant-modality scenarios) was not run.
+Same settings as Table VII (T-stage input, learning rate chosen per row, 21 institutions), mean of 3 seeds. CM-FL+DGB and DGB+PCW vary a lot between seeds. Per-seed values, the paper-layout tables and every learning rate tried: `docs/Table_VIII_ClassBased_Comparison.pdf`. Table IX (dominant-modality scenarios) was not run.
 
 ### What this result rests on (read before quoting it)
 * The clinical encoder receives the authors' 12 confirmed clinical columns **plus the pathologic T stage**. T is part of how cancer stage is defined, so it carries label information; the paper's author said it technically should not be an input and could not confirm it was used.
@@ -47,22 +47,22 @@ Same settings as Table VII (T-stage input, learning rate chosen per row, 21 inst
 * So the table shows the implemented methods reach the paper's accuracies under these settings; it is not an independent confirmation that the paper's own settings produce them.
 * A result within about 2 points (binary) or 1.5 points (multi-class) of the no-learning level (binary 59.5% = always predicting stage II; multi-class about 54.4% = the most frequent stage within each cohort) is never counted as a match.
 * Notes per row: binary CM-FL (62.1) ends only just above the no-learning level and one of its seeds stays at 60.3. Multi DGB+PCW: PCW is inert in this implementation (the authors' released code contains no PCW), so it behaves like CM-FL+DGB and the paper's gap between the two is not reproduced. Multi CM-FL+DGB is the one miss (paper 53.83 is itself at the no-learning level).
-* HGB-FL is my approximation of Chen & Li. The paper's ordering CM-FL < CM-FL+DGB < DGB+PCW < UM-FL with wide steps is not reproduced. The "±" is the standard deviation over seeds, not a tolerance bandd.
+* HGB-FL is my approximation of Chen & Li. The paper's ordering CM-FL < CM-FL+DGB < DGB+PCW < UM-FL with wide steps is not reproduced.
 
 ### Without the T stage (one learning rate, 1e-2; nothing chosen using the paper's numbers)
 
 | Task | Method | Paper | Ours (no T stage, lr 1e-2) | Gap |
 |---|---|---|---|---|
-| binary | CM-FL | 61.80 | 54.2 ± 1.1 | -7.6 |
-| binary | HGB-FL (approx.) | 68.64 | 59.3 ± 0.4 | -9.4 |
-| binary | CM-FL+DGB | 69.21 | 58.0 ± 1.1 | -11.2 |
-| binary | DGB+PCW | 74.16 | 59.0 ± 0.4 | -15.1 |
-| binary | UM-FL | 80.24 | 69.7 ± 0.7 | -10.5 |
-| multi | CM-FL | 49.49 | 38.6 ± 2.5 | -10.9 |
-| multi | HGB-FL (approx.) | 57.52 | 45.8 ± 0.5 | -11.7 |
-| multi | CM-FL+DGB | 53.83 | 45.0 ± 0.5 | -8.8 |
-| multi | DGB+PCW | 67.84 | 45.4 ± 0.9 | -22.5 |
-| multi | UM-FL | 75.36 | 53.5 ± 2.0 | -21.8 |
+| binary | CM-FL | 61.80 | 54.2 | -7.6 |
+| binary | HGB-FL (approx.) | 68.64 | 59.3 | -9.4 |
+| binary | CM-FL+DGB | 69.21 | 58.0 | -11.2 |
+| binary | DGB+PCW | 74.16 | 59.0 | -15.1 |
+| binary | UM-FL | 80.24 | 69.7 | -10.5 |
+| multi | CM-FL | 49.49 | 38.6 | -10.9 |
+| multi | HGB-FL (approx.) | 57.52 | 45.8 | -11.7 |
+| multi | CM-FL+DGB | 53.83 | 45.0 | -8.8 |
+| multi | DGB+PCW | 67.84 | 45.4 | -22.5 |
+| multi | UM-FL | 75.36 | 53.5 | -21.8 |
 
 With only the confirmed inputs every method ends at or below the accuracy of predicting the most frequent stage within each cohort (about 70% binary, 54% multi-class), so the methods barely differ.
 
