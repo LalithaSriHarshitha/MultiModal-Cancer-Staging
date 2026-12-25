@@ -33,14 +33,30 @@ s.addText("Implementing the base paper and matching its reported accuracies", { 
 s.addText("Base paper: Borazjani, Khosravan, Ying, Hosseinalipour. IEEE Transactions on Medical Imaging 44(1), 2025.\nMethods: CM-FL, HGB-FL, CM-FL + DGB, DGB + PCW, UM-FL  |  TCGA BRCA, LUSC, LIHC  |  mRNA, histopathology image, clinical data", { x: 0.8, y: 5.3, w: 11.7, h: 1.2, fontFace: BODY, fontSize: 15, color: "CADCFC", margin: 0, isTextBox: true });
 s.addNotes("Opening: the aim of the project was to implement the multi-modal federated learning paper from scratch and reproduce its Table VII accuracies as closely as possible.");
 
-// 2 ---- headline
+// 2 ---- results at a glance (type-based and class-based)
 s = pres.addSlide(); n++;
-title(s, "Our accuracies vs. the paper's Table VII (type-based)", "Round 600, mean of 3 seeds, five methods, binary and multi-class. Table VIII (class-based) is on slides 13 and 14.");
-const b = fit("fig_final_bars.png", 12.1, 4.6);
-s.addImage({ path: FIG("fig_final_bars.png"), x: (W - b.w) / 2, y: 1.7, w: b.w, h: b.h, altText: "Bar chart: paper vs our accuracy at round 600 for five methods, binary and multi-class" });
-s.addText("These values use the pathologic T stage as an extra clinical input and a learning rate chosen per method. The setup is explained on slide 11; the table without those choices is on slide 12.", { x: M, y: 6.25, w: W - 2 * M, h: 0.6, fontFace: BODY, fontSize: 13, italic: true, color: MUTE, margin: 0, isTextBox: true });
+title(s, "Results at a glance: type-based and class-based", "Accuracy % at round 600, mean of 3 seeds, five methods, binary and multi-class. Details on slides 11 to 16.");
+const HH = (t) => ({ text: t, options: { bold: true, fill: { color: NAVY }, color: WHITE, align: "center", fontSize: 13 } });
+const gl = [[HH("Task"), HH("Method"), HH("Type-based: paper"), HH("Type-based: ours"), HH("Class-based: paper"), HH("Class-based: ours")]];
+D.rows.forEach((r) => {
+  const c8 = C8.find((x) => x.task === r.task && x.method === r.method);
+  gl.push([{ text: r.task === "binary" ? "binary" : "multi", options: { align: "center" } }, { text: r.name, options: { bold: true } }, { text: r.paper.toFixed(2), options: { align: "center" } },
+    { text: r.tuned.mean.toFixed(1), options: { align: "center", bold: true } }, { text: c8.paper.toFixed(2), options: { align: "center" } }, { text: c8.mean.toFixed(1), options: { align: "center", bold: true } }]);
+});
+s.addTable(gl, { x: M, y: 1.65, w: W - 2 * M, colW: [1.2, 3.4, 2.0, 1.9, 2.0, 1.63], rowH: 0.4, fontFace: BODY, fontSize: 14, color: INK, border: { type: "solid", color: LINE, pt: 0.75 }, valign: "middle" });
+s.addText("Type-based = Table VII of the paper, class-based = Table VIII. Both use the pathologic T stage as an extra clinical input and a learning rate chosen per row (explained on slide 12).", { x: M, y: 6.4, w: W - 2 * M, h: 0.55, fontFace: BODY, fontSize: 13, italic: true, color: MUTE, margin: 0, isTextBox: true });
 foot(s, n);
-s.addNotes("Our round-600 accuracies next to the paper's Table VII for each method and task. The caveats on the input and learning rate are given on slide 11.");
+s.addNotes("Both experiments next to each other: type-based (Table VII) and class-based (Table VIII). Every value is the mean of three seeds.");
+
+// 3 ---- charts for both
+s = pres.addSlide(); n++;
+title(s, "Paper vs. ours: type-based and class-based", "Round-600 accuracy, mean of 3 seeds");
+const q1 = fit("fig_final_bars.png", 12.1, 2.35), q2 = fit("fig_final_bars_class.png", 12.1, 2.35);
+s.addText("Type-based (Table VII)", { x: M, y: 1.5, w: 6, h: 0.3, fontFace: HEAD, fontSize: 15, bold: true, color: NAVY, margin: 0, isTextBox: true });
+s.addImage({ path: FIG("fig_final_bars.png"), x: (W - q1.w) / 2, y: 1.8, w: q1.w, h: q1.h, altText: "Bars: paper vs ours, type-based, binary and multi-class" });
+s.addText("Class-based (Table VIII)", { x: M, y: 4.2, w: 6, h: 0.3, fontFace: HEAD, fontSize: 15, bold: true, color: NAVY, margin: 0, isTextBox: true });
+s.addImage({ path: FIG("fig_final_bars_class.png"), x: (W - q2.w) / 2, y: 4.5, w: q2.w, h: q2.h, altText: "Bars: paper vs ours, class-based, binary and multi-class" });
+foot(s, n);
 
 // 3 ---- base paper: problem
 s = pres.addSlide(); n++;
@@ -239,7 +255,7 @@ foot(s, n);
 s = pres.addSlide(); n++;
 s.background = { color: NAVY };
 s.addText("Conclusion and limitations", { x: M, y: 0.4, w: W - 2 * M, h: 0.8, fontFace: HEAD, fontSize: 34, bold: true, color: WHITE, margin: 0, isTextBox: true });
-s.addText(bullets(["The full method (aggregation, DGB, PCW, UM-FL, HGB-FL approximation) is implemented and run for Table VII (type-based, slide 10) and Table VIII (class-based, slide 13); both tables list every gap.",
+s.addText(bullets(["The full method (aggregation, DGB, PCW, UM-FL, HGB-FL approximation) is implemented and run for Table VII (type-based, slide 11) and Table VIII (class-based, slide 14); both tables list every gap.",
   "The matches depend on the T-stage input and a per-method learning rate; without them the accuracies stay far below the paper's.",
   "PCW has almost no effect in our implementation, so the paper's gain of PCW over DGB is not reproduced.",
   "Table IX (dominant-modality scenarios) was not run; its layouts are only partly specified in the paper.",

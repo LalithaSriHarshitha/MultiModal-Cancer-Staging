@@ -77,13 +77,23 @@ hl = Table([[Paragraph(
     "The comparison tables are in Section 4. How they were obtained (the T-stage input and a learning rate chosen per method) is explained in Section 4.1 and should be read together with it.", B)]], colWidths=[PW])
 hl.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#EEF6F5")), ("BOX", (0, 0), (-1, -1), .6, TEAL),
                         ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10), ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
-S += [hl, Spacer(1, 8), img("fig_final_bars.png", PW), Paragraph("Figure 1. Accuracy at round 600: paper (grey) vs. our implementation (coloured, mean of 3 seeds).", CAP)]
+S += [hl, Spacer(1, 6), Paragraph("Results at a glance (round 600, accuracy %, mean of 3 seeds)", H2)]
+C8g = {(r["task"], r["method"]): r for r in json.load(open(os.path.join(ROOT, "results", "final_tables", "class_based_data.json")))}
+g_hdr = [[P("Task", CB), P("Method", CB), P("Type-based<br/>paper (Table VII)", CB), P("Type-based<br/>ours", CB), P("Class-based<br/>paper (Table VIII)", CB), P("Class-based<br/>ours", CB)]]
+for r in ROWS:
+    c8 = C8g[(r["task"], r["method"])]
+    g_hdr.append([P(r["task"]), P(r["name"], CB), P(f"{r['paper']:.2f}", CC), P(f"{r['tuned']['mean']:.1f}", CCB), P(f"{c8['paper']:.2f}", CC), P(f"{c8['mean']:.1f}", CCB)])
+S.append(table(g_hdr, [1.8 * cm, 4.4 * cm, 3.2 * cm, 2.6 * cm, 3.4 * cm, PW - 15.4 * cm], [("LINEABOVE", (0, 6), (-1, 6), 1.2, colors.black)]))
+S.append(Spacer(1, 4))
+S += [img("fig_final_bars.png", PW * 0.68), Paragraph("Figure 1a. Type-based heterogeneity (Table VII): paper (grey) vs. our implementation (coloured, mean of 3 seeds).", CAP),
+      img("fig_final_bars_class.png", PW * 0.68), Paragraph("Figure 1b. Class-based heterogeneity (Table VIII): paper (grey) vs. our implementation (coloured, mean of 3 seeds).", CAP)]
+S.append(PageBreak())
 S.append(Paragraph("Contents", H2))
 S += bullets(["1. What this report covers", "2. The base paper in detail: problem, system model, DGB, PCW, data, experiments, reported results",
               "3. Our implementation: architecture, what matches the paper and what differs, data, training protocol",
               "4. Results: Table VII and Table VIII (paper vs. ours) with per-seed detail, learning curves, and the paper's own layouts; Table IX status",
               "5. Supplementary table: results without the T-stage input", "6. How the results were produced and how to rerun them", "7. Limitations and notes"])
-S.append(PageBreak())
+S.append(Spacer(1, 6))
 
 # ===================================================================== 1 + 2 base paper
 S.append(Paragraph("1. What this report covers", H1))
